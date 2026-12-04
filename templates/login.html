@@ -7,6 +7,12 @@
 
     <title>CheckTech - Login</title>
 
+    <link
+        rel="icon"
+        type="image/png"
+        href="{{ url_for('static', filename='img/favicon.png') }}"
+    >
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
@@ -17,7 +23,7 @@
         <section class="auth-card">
 
             <img
-                src="{{ url_for('static', filename='img/logo.jpeg') }}"
+                src="{{ url_for('static', filename='img/Check tech logo (2) (1).png') }}"
                 alt="CheckTech"
                 class="logo"
             >
@@ -45,18 +51,24 @@
                 </div>
 
 
-                <div class="input-group">
+             <div class="input-group">
+    <label for="senha">Senha</label>
 
-                    <label for="senha">Senha</label>
+            <div class="password-wrapper">
+                <input
+                    type="password"
+                    id="senha"
+                    placeholder="Digite sua senha"
+                    required
+                >
 
-                    <input
-                        type="password"
-                        id="senha"
-                        placeholder="Digite sua senha"
-                        required
-                    >
-
-                </div>
+                <button type="button" class="toggle-password"
+                    data-toggle-password="senha"
+                    aria-label="Mostrar senha">
+                    👁
+                </button>
+            </div>
+        </div>
 
 
                 <div class="input-group">

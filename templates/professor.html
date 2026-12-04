@@ -1,285 +1,403 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
-
     <meta charset="UTF-8">
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CheckTech - Hub do Professor</title>
 
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='css/style.css') }}"
-    >
+        <link
+    rel="icon"
+    type="image/png"
+    href="{{ url_for('static', filename='img/favicon.png') }}"
+>
 
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-
 
 <body class="professor-body">
 
-
-    <!-- ========================================= -->
-    <!-- SIDEBAR -->
-    <!-- ========================================= -->
-
     <aside class="professor-sidebar">
+<div class="sidebar-logo">
+    <img
+        src="{{ url_for('static', filename='img/Check tech logo (2) (1).png') }}"
+        alt="Logo CheckTech"
+        class="sidebar-logo-img"
+    >
+</div>
 
-        <div class="sidebar-logo">
+        <nav class="sidebar-menu">
 
-            <div class="sidebar-logo-icon">
-                ✓
-            </div>
-
-        </div>
-
-
-        <div class="sidebar-menu">
-
-            <button
-                class="sidebar-item active"
-                title="Dashboard"
-            >
+            <button class="sidebar-item active"
+                    type="button"
+                    data-section="dashboard"
+                    title="Dashboard"
+                    onclick="abrirTelaProfessor('dashboard')">
                 <span>⌂</span>
             </button>
 
-
-            <button
-                class="sidebar-item"
-                title="Equipamentos"
-            >
+            <button class="sidebar-item"
+                    type="button"
+                    data-section="equipamentos"
+                    title="Equipamentos"
+                    onclick="abrirTelaProfessor('equipamentos')">
                 <span>▣</span>
             </button>
 
-
-            <button
-                class="sidebar-item"
-                title="Comentários"
-            >
+            <button class="sidebar-item"
+                    type="button"
+                    data-section="comentarios"
+                    title="Comentários"
+                    onclick="abrirTelaProfessor('comentarios')">
                 <span>☷</span>
             </button>
 
-
-            <button
-                class="sidebar-item"
-                title="Configurações"
-            >
-                <span>⚙</span>
+            <button class="sidebar-item"
+                    type="button"
+                    data-section="verificacoes"
+                    title="Verificações"
+                    onclick="abrirTelaProfessor('verificacoes')">
+                <span>◷</span>
             </button>
 
-        </div>
+        </nav>
 
-
-        <button
-            class="sidebar-logout"
-            onclick="logoutProfessor()"
-            title="Sair"
-        >
+        <button class="sidebar-logout"
+                type="button"
+                onclick="logoutProfessor()"
+                title="Sair">
             ⇥
         </button>
 
     </aside>
 
 
-
-    <!-- ========================================= -->
-    <!-- CONTEÚDO -->
-    <!-- ========================================= -->
-
     <main class="professor-main">
 
-
-        <!-- HEADER -->
-
-        <header class="professor-header">
+        <header class="professor-header professor-header-v2">
 
             <h1>
                 <strong>Check</strong><span>Tech</span>
             </h1>
 
+            <button
+                type="button"
+                class="refresh-dashboard"
+                id="refreshDashboard"
+                onclick="atualizarDashboardProfessor()">
+                ↻ Atualizar dados
+            </button>
+
         </header>
 
 
+        <!-- ==================================
+             TELA 1 - DASHBOARD
+        =================================== -->
 
-        <!-- ===================================== -->
-        <!-- CARDS SUPERIORES -->
-        <!-- ===================================== -->
+        <section class="professor-view active" id="viewDashboard">
 
-        <section class="professor-top-cards">
+    <!-- CARDS PRINCIPAIS -->
+    <section class="professor-top-cards">
 
+        <!-- CARD INTERATIVO DO PROFESSOR -->
+        <button class="teacher-card" id="teacherCard" type="button">
 
-            <!-- PROFESSOR -->
+            <div class="teacher-avatar" id="teacherAvatar">?</div>
 
-            <div class="teacher-card">
-
-                <div class="teacher-avatar" id="teacherAvatar">
-                    ?
-                </div>
-
-
-                <div class="teacher-info">
-
-                    <h2 id="teacherName">
-                        Professor
-                    </h2>
-
-                    <p>
-                        <span id="teacherEmail">
-                            Área do Professor
-                        </span>
-                    </p>
-
-                </div>
-
+            <div class="teacher-info">
+                <h2 id="teacherName">Professor</h2>
+                <p>
+                    <span id="teacherEmail">Área do Professor</span>
+                </p>
             </div>
 
+            <span class="teacher-card-icon">⌄</span>
+
+        </button>
+
+        <!-- CARD TOTAL DE PCS -->
+        <button class="stat-card stat-blue stat-clickable"
+                type="button"
+                onclick="abrirTelaProfessor('equipamentos')">
+
+            <span class="stat-title">Total PCs</span>
+            <strong id="totalPcs">0</strong>
+            <span class="stat-hint">Ver equipamentos</span>
+
+        </button>
+
+        <!-- CARD PROBLEMAS -->
+        <button class="stat-card stat-red stat-clickable"
+                type="button"
+                onclick="abrirTelaProfessor('equipamentos')">
+
+            <span class="stat-title">Problemas PCs</span>
+            <strong id="problemasPcs">0</strong>
+            <span class="stat-hint">Ver equipamentos</span>
+
+        </button>
+
+        <!-- CARD ÚLTIMA CHECAGEM -->
+        <button class="stat-card stat-white stat-clickable"
+                type="button"
+                onclick="abrirTelaProfessor('verificacoes')">
+
+            <span class="stat-title">Última Checagem</span>
+            <strong id="ultimaChecagem">--</strong>
+            <span class="stat-hint">Ver histórico</span>
+
+        </button>
+
+     </section>
 
 
-            <!-- TOTAL -->
+<section class="professor-panels">
 
-            <div class="stat-card stat-blue">
+    <!-- PROBLEMAS RECENTES -->
+    <div class="professor-panel">
 
-                <span class="stat-title">
-                    Total PCs
-                </span>
+        <h2>Problemas Recentes</h2>
 
-                <strong id="totalPcs">
-                    0
-                </strong>
-
+        <div
+            class="panel-content"
+            id="dashboardProblemasContainer"
+        >
+            <div class="panel-empty">
+                Carregando problemas...
             </div>
+        </div>
+
+    </div>
 
 
+    <!-- COMENTÁRIOS -->
+    <div class="professor-panel">
 
-            <!-- PROBLEMAS -->
+        <h2>Comentários Recentes</h2>
 
-            <div class="stat-card stat-red">
-
-                <span class="stat-title">
-                    Problemas PCs
-                </span>
-
-                <strong id="problemasPcs">
-                    0
-                </strong>
-
+        <div
+            class="panel-content"
+            id="dashboardComentariosContainer"
+        >
+            <div class="panel-empty">
+                Carregando comentários...
             </div>
+        </div>
+
+    </div>
 
 
+    <!-- ÚLTIMAS VERIFICAÇÕES -->
+    <div class="professor-panel">
 
-            <!-- ÚLTIMA CHECAGEM -->
+        <h2>Últimas Verificações</h2>
 
-            <div class="stat-card stat-white">
-
-                <span class="stat-title">
-                    Última Checagem
-                </span>
-
-                <strong id="ultimaChecagem">
-                    --
-                </strong>
-
+        <div
+            class="panel-content"
+            id="dashboardVerificacoesContainer"
+        >
+            <div class="panel-empty">
+                Carregando verificações...
             </div>
+        </div>
+
+    </div>
+
+
+    </section>
+
+    <!-- PAINEL DO PERFIL -->
+    <div class="teacher-profile-panel" id="teacherProfilePanel">
+
+        <div class="teacher-profile-header">
+            <h3>Perfil do professor</h3>
+            <button type="button" id="closeTeacherProfile">×</button>
+        </div>
+
+        <div class="teacher-profile-content">
+
+            <div class="teacher-avatar" id="profileTeacherAvatar">?</div>
+
+            <h2 id="profileTeacherName">Professor</h2>
+
+            <p id="profileTeacherEmail">Área do Professor</p>
+
+            <span class="teacher-role">Professor</span>
+
+        </div>
+
+        <button
+            type="button"
+            class="teacher-logout-button"
+            onclick="logoutProfessor()">
+
+            Sair da conta
+
+        </button>
+
+    </div>
 
         </section>
 
+                <!-- ==================================
+                    TELA 2 - EQUIPAMENTOS
+                =================================== -->
 
+                <section class="professor-view" id="viewEquipamentos">
 
-        <!-- ===================================== -->
-        <!-- PAINÉIS -->
-        <!-- ===================================== -->
-
-        <section class="professor-panels">
-
-
-            <!-- ================================= -->
-            <!-- EQUIPAMENTOS COM PROBLEMAS -->
-            <!-- ================================= -->
-
-            <div class="professor-panel problems-panel">
-
-                <h2>
-                    EQUIPAMENTOS COM PROBLEMAS
-                </h2>
-
-
-                <div
-                    class="panel-content"
-                    id="problemasContainer"
-                >
-
-                    <div class="panel-empty">
-                        Nenhum problema encontrado.
+                    <div class="view-heading">
+                        <div>
+                            <h2>Equipamentos</h2>
+                            <p>
+                                Acompanhe a situação dos 30 computadores do laboratório.
+                            </p>
+                        </div>
                     </div>
 
-                </div>
+                    <div class="equipment-summary" id="equipmentSummary">
+                        <div class="equipment-summary-card">
+                            <span>Total de computadores</span>
+                            <strong id="equipmentTotal">30</strong>
+                        </div>
 
-            </div>
+                        <div class="equipment-summary-card">
+                            <span>Com problemas</span>
+                            <strong id="equipmentProblems">0</strong>
+                        </div>
 
-
-
-            <!-- ================================= -->
-            <!-- COMENTÁRIOS -->
-            <!-- ================================= -->
-
-            <div class="professor-panel comments-panel">
-
-                <h2>
-                    COMENTÁRIOS DOS ALUNOS
-                </h2>
-
-
-                <div
-                    class="panel-content"
-                    id="comentariosContainer"
-                >
-
-                    <div class="panel-empty">
-                        Nenhum comentário registrado.
+                        <div class="equipment-summary-card">
+                            <span>Sem verificação</span>
+                            <strong id="equipmentPending">30</strong>
+                        </div>
                     </div>
 
-                </div>
+                    <div class="equipment-grid" id="equipamentosContainer">
+                        <div class="panel-empty">
+                            Carregando equipamentos...
+                        </div>
+                    </div>
 
+                </section>
+
+
+                <!-- ==================================
+                    TELA 3 - COMENTÁRIOS
+                =================================== -->
+
+                <section class="professor-view" id="viewComentarios">
+
+                    <div class="view-heading">
+                        <div>
+                            <h2>Comentários dos alunos</h2>
+                            <p>
+                                Observações enviadas durante as verificações.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="professor-panel comments-panel">
+
+                        <div class="panel-content" id="comentariosContainer">
+                            <div class="panel-empty">
+                                Nenhum comentário registrado.
+                            </div>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+        <!-- ==================================
+             TELA 4 - VERIFICAÇÕES
+        =================================== -->
+
+        <section class="professor-view" id="viewVerificacoes">
+
+            <div class="view-heading">
+                <div>
+                    <h2>Histórico de verificações</h2>
+                    <p>
+                        Consulte os registros realizados pelos alunos.
+                    </p>
+                </div>
             </div>
 
+            <section class="professor-filter">
 
+                <div>
+                    <h2>Filtrar verificações</h2>
+                    <p>Selecione a turma e a situação desejada.</p>
+                </div>
 
-            <!-- ================================= -->
-            <!-- ÚLTIMAS VERIFICAÇÕES -->
-            <!-- ================================= -->
+                <select id="filtroTurma" aria-label="Filtrar por turma">
+                    <option value="todas">Todas as turmas</option>
+                    <option value="2D1">2D1</option>
+                    <option value="2D2">2D2</option>
+                    <option value="2D3">2D3</option>
+                </select>
+
+                <select id="filtroStatus" aria-label="Filtrar por situação">
+                    <option value="todas">Todas as situações</option>
+                    <option value="problemas">Com problemas</option>
+                    <option value="normal">Sem problemas</option>
+                </select>
+
+            </section>
 
             <div class="professor-panel checks-panel">
 
-                <h2>
-                    ÚLTIMAS VERIFICAÇÕES
-                </h2>
-
-
-                <div
-                    class="panel-content"
-                    id="verificacoesContainer"
-                >
-
+                <div class="panel-content" id="verificacoesContainer">
                     <div class="panel-empty">
                         Nenhuma verificação registrada.
                     </div>
-
                 </div>
 
             </div>
 
         </section>
+
+
+        <!-- ==================================
+             MODAL DE DETALHES
+        =================================== -->
+
+        <div class="verification-modal" id="verificationModal">
+
+            <div class="verification-modal-content">
+
+                <div class="verification-modal-header">
+
+                    <div>
+                        <span class="modal-eyebrow">CHECKTECH</span>
+                        <h2>Detalhes da verificação</h2>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="modal-close"
+                        onclick="fecharDetalhesVerificacao()"
+                        aria-label="Fechar">
+                        &times;
+                    </button>
+
+                </div>
+
+                <div class="verification-modal-body"
+                     id="verificationModalBody">
+                </div>
+
+            </div>
+
+        </div>
 
     </main>
 
 
-    <script
-        src="{{ url_for('static', filename='js/script.js') }}"
-    ></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 
 </body>
-
 </html>

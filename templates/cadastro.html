@@ -8,6 +8,12 @@
 
     <title>CheckTech - Cadastro</title>
 
+        <link
+    rel="icon"
+    type="image/png"
+    href="{{ url_for('static', filename='img/favicon.png') }}"
+>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
 </head>
@@ -19,7 +25,7 @@
         <section class="auth-card">
 
             <img
-                src="{{ url_for('static', filename='img/logo.jpeg') }}"
+                src="{{ url_for('static', filename='img/Check tech logo (2) (1).png') }}"
                 alt="CheckTech"
                 class="logo"
             >
@@ -63,20 +69,24 @@
                 </div>
 
 
-                <div class="input-group">
+                    <div class="input-group">
+        <label for="senhaCadastro">Senha</label>
 
-                    <label for="senhaCadastro">
-                        Senha
-                    </label>
+        <div class="password-wrapper">
+            <input
+                type="password"
+                id="senhaCadastro"
+                placeholder="Mínimo de 6 caracteres"
+                required
+            >
 
-                    <input
-                        type="password"
-                        id="senhaCadastro"
-                        placeholder="Mínimo de 6 caracteres"
-                        required
-                    >
-
-                </div>
+            <button type="button" class="toggle-password"
+                data-toggle-password="senhaCadastro"
+                aria-label="Mostrar senha">
+                👁
+            </button>
+        </div>
+    </div>
 
 
                 <div class="input-group">

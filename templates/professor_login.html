@@ -12,6 +12,12 @@
 
     <title>CheckTech - Professor</title>
 
+        <link
+    rel="icon"
+    type="image/png"
+    href="{{ url_for('static', filename='img/favicon.png') }}"
+>
+
     <link
         rel="stylesheet"
         href="{{ url_for('static', filename='css/style.css') }}"
@@ -25,13 +31,13 @@
 
         <section class="professor-login-card">
 
-            <div class="professor-login-logo">
-
-                <div class="professor-logo-mark">
-                    ✓
-                </div>
-
-            </div>
+          <div class="sidebar-logo">
+    <img
+        src="{{ url_for('static', filename='img/Check tech logo (2) (1).png') }}"
+        alt="Logo CheckTech"
+        class="sidebar-logo-img"
+    >
+</div>
 
             <h1>Área do Professor</h1>
 
@@ -59,19 +65,23 @@
 
 
                 <div class="professor-input-group">
+    <label for="professorSenha">Senha</label>
 
-                    <label for="professorSenha">
-                        Senha
-                    </label>
+    <div class="password-wrapper">
+        <input
+            type="password"
+            id="professorSenha"
+            placeholder="Digite sua senha"
+            required
+        >
 
-                    <input
-                        type="password"
-                        id="professorSenha"
-                        placeholder="Digite sua senha"
-                        required
-                    >
-
-                </div>
+        <button type="button" class="toggle-password"
+            data-toggle-password="professorSenha"
+            aria-label="Mostrar senha">
+            👁
+        </button>
+    </div>
+</div>
 
 
                 <button

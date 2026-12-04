@@ -649,6 +649,11 @@ textarea:focus {
     font-family: Arial, sans-serif;
 
     display: flex;
+
+    justify-content: flex-start;
+    align-items: stretch;
+
+    overflow-x: hidden;
 }
 
 
@@ -696,35 +701,13 @@ textarea:focus {
 }
 
 
-.sidebar-logo-icon {
-
-    width: 42px;
-    height: 42px;
-
-    border-radius: 12px;
-
-    display: flex;
-
-    align-items: center;
-    justify-content: center;
-
-    font-size: 30px;
-
-    font-weight: bold;
-
-    color: #ffffff;
-
-    background:
-        linear-gradient(
-            135deg,
-            #6c63ff,
-            #3f8cff,
-            #7c4dff
-        );
-
-    box-shadow:
-        0 0 15px rgba(108, 99, 255, 0.35);
+.sidebar-logo-img {
+    width: 90px;
+    height: 100px;
+    object-fit: contain;
+    display: block;
 }
+
 
 
 .sidebar-menu {
@@ -816,13 +799,11 @@ textarea:focus {
 ========================================== */
 
 .professor-main {
-
+    flex: 1;
     width: calc(100% - 74px);
-
+    min-width: 0;
     margin-left: 74px;
-
-    padding: 25px 30px 40px;
-
+    padding: 35px;
     box-sizing: border-box;
 }
 
@@ -867,18 +848,11 @@ textarea:focus {
 ========================================== */
 
 .professor-top-cards {
-
     display: grid;
-
-    grid-template-columns:
-        minmax(280px, 1.7fr)
-        minmax(160px, 1fr)
-        minmax(160px, 1fr)
-        minmax(190px, 1fr);
-
-    gap: 27px;
-
-    margin-bottom: 54px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+    margin-bottom: 25px;
 }
 
 
@@ -916,6 +890,15 @@ textarea:focus {
 
     box-shadow:
         0 10px 30px rgba(0, 0, 0, 0.2);
+        
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    color: inherit;
+    position: relative;
+    transition: 0.25s ease;
+
 }
 
 
@@ -949,21 +932,14 @@ textarea:focus {
 }
 
 
-.teacher-info h2 {
-
-    margin: 0 0 5px;
-
-    font-size: 25px;
+.teacher-info {
+    min-width: 0;
+    flex: 1;
 }
 
-
 .teacher-info p {
-
-    margin: 0;
-
-    color: #9da5b5;
-
-    font-size: 15px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 
@@ -1037,19 +1013,15 @@ textarea:focus {
    PAINÉIS
 ========================================== */
 
+
 .professor-panels {
-
     display: grid;
-
-    grid-template-columns:
-        1fr
-        1fr
-        1fr;
-
-    gap: 22px;
-
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
     align-items: stretch;
 }
+
 
 
 .professor-panel {
@@ -1543,3 +1515,938 @@ textarea:focus {
     }
 
 }
+
+
+/* ==========================================
+   HUB 2.0 - NAVEGAÇÃO E INTERAÇÕES
+========================================== */
+
+html {
+    scroll-behavior: smooth;
+}
+
+.professor-panel,
+.professor-top-cards,
+.professor-filter {
+    scroll-margin-top: 25px;
+}
+
+.sidebar-item {
+    text-decoration: none;
+}
+
+.stat-clickable {
+    width: 100%;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-clickable:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(108, 99, 255, 0.16);
+}
+
+.stat-hint {
+    margin-top: 5px;
+    color: #9da5b5;
+    font-size: 11px;
+}
+
+.professor-filter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin: -25px 0 25px;
+    padding: 16px 18px;
+    background: #121620;
+    border: 1px solid #242b3a;
+    border-radius: 14px;
+}
+
+.professor-filter h2 {
+    margin-bottom: 5px;
+    font-size: 17px;
+}
+
+.professor-filter p {
+    color: #9da5b5;
+    font-size: 13px;
+}
+
+.professor-filter select {
+    min-width: 180px;
+    padding: 11px 14px;
+    border: 1px solid #6c63ff;
+    border-radius: 10px;
+    background: #0d111a;
+    color: #fff;
+    outline: none;
+    font-size: 14px;
+}
+
+.problem-item {
+    border-color: #ff6b6b;
+    background: #1b151b;
+}
+
+.problem-item:nth-child(odd) {
+    border-color: #ff6b6b;
+    background: #1b151b;
+}
+
+@media (max-width: 700px) {
+    .professor-filter {
+        align-items: stretch;
+        flex-direction: column;
+        margin-top: 0;
+    }
+
+    .professor-filter select {
+        width: 100%;
+    }
+}
+
+
+
+/* ==========================================
+   HUB 2.0 - MODAL DE VERIFICAÇÃO
+========================================== */
+
+.verification-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    padding: 20px;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(5px);
+}
+
+.verification-modal.open {
+    display: flex;
+}
+
+.verification-modal-content {
+    width: 100%;
+    max-width: 650px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 25px;
+    border: 1px solid #6c63ff;
+    border-radius: 18px;
+    background: #121620;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.verification-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.modal-eyebrow {
+    color: #8f87ff;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.verification-modal-header h2 {
+    margin-top: 7px;
+    font-size: 23px;
+}
+
+.modal-close {
+    width: 38px;
+    height: 38px;
+    border: 1px solid #303747;
+    border-radius: 10px;
+    background: #0d111a;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.modal-close:hover {
+    border-color: #ff6b6b;
+    color: #ff6b6b;
+}
+
+.detail-section {
+    margin-bottom: 22px;
+}
+
+.detail-section h3 {
+    margin-bottom: 12px;
+    color: #8f87ff;
+    font-size: 14px;
+    text-transform: uppercase;
+}
+
+.detail-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.detail-field {
+    padding: 13px;
+    border: 1px solid #303747;
+    border-radius: 10px;
+    background: #0d111a;
+    min-width: 0;
+}
+
+.detail-field span {
+    display: block;
+    margin-bottom: 6px;
+    color: #9da5b5;
+    font-size: 12px;
+}
+
+.detail-field strong {
+    display: block;
+    overflow-wrap: anywhere;
+    color: #ffffff;
+    font-size: 14px;
+}
+
+.equipment-status {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 8px;
+    border: 1px solid #303747;
+    border-radius: 10px;
+    background: #0d111a;
+    font-size: 14px;
+}
+
+.equipment-status.ok {
+    border-color: #287a58;
+}
+
+.equipment-status.problem {
+    border-color: #ff6b6b;
+}
+
+.equipment-status strong {
+    color: #5ee6a8;
+}
+
+.equipment-status.problem strong {
+    color: #ff6b6b;
+}
+
+.detail-observation {
+    padding: 15px;
+    border: 1px solid #303747;
+    border-radius: 10px;
+    background: #0d111a;
+    color: #cbd1dc;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.detail-empty {
+    color: #9da5b5;
+    font-size: 14px;
+}
+
+.verification-item {
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.verification-item:hover {
+    transform: translateY(-2px);
+    border-color: #8f87ff;
+}
+
+.verification-details-button {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border: 1px solid #6c63ff;
+    border-radius: 8px;
+    background: transparent;
+    color: #a7a0ff;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.verification-details-button:hover {
+    background: #24204a;
+}
+
+@media (max-width: 500px) {
+    .verification-modal-content {
+        padding: 18px;
+    }
+
+    .detail-info {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ==========================================
+   HUB 2.0 - HISTÓRICO E ATUALIZAÇÃO
+========================================== */
+
+.professor-header-v2 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.refresh-dashboard {
+    padding: 12px 18px;
+    border: 1px solid #6c63ff;
+    border-radius: 10px;
+    background: #121620;
+    color: #ffffff;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.refresh-dashboard:hover {
+    background: #24204a;
+    transform: translateY(-2px);
+}
+
+.refresh-dashboard:disabled {
+    opacity: 0.6;
+    cursor: wait;
+    transform: none;
+}
+
+.verification-date {
+    margin-top: 8px;
+    color: #9da5b5;
+    font-size: 12px;
+}
+
+.verification-item {
+    margin-bottom: 12px;
+}
+
+@media (max-width: 700px) {
+    .professor-header-v2 {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+.professor-filter select {
+    min-width: 180px;
+    padding: 11px 14px;
+    border: 1px solid #6c63ff;
+    border-radius: 10px;
+    background: #0d111a;
+    color: #fff;
+    outline: none;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.professor-filter select:focus {
+    box-shadow: 0 0 0 2px rgba(108, 99, 255, 0.2);
+}
+
+
+/* ========================================
+   RESPONSIVIDADE - HUB DO PROFESSOR
+======================================== */
+
+/* Tablets */
+@media (min-width: 701px) and (max-width: 1024px) {
+
+    .professor-main {
+        width: calc(100% - 74px);
+        margin-left: 74px;
+        padding: 25px;
+    }
+
+    .professor-top-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .professor-panels {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+
+/* Tablets e telas médias */
+@media (min-width: 701px) and (max-width: 1024px) {
+
+    .professor-main {
+        width: calc(100% - 74px);
+        margin-left: 74px;
+        padding: 25px;
+    }
+
+    .professor-top-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .professor-panels {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+/* ========================================
+   RESPONSIVIDADE - CELULARES
+======================================== */
+
+@media (max-width: 700px) {
+
+    /* Layout geral */
+
+    .professor-body {
+        overflow-x: hidden;
+        justify-content: flex-start;
+        align-items: stretch;
+        overflow-x: hidden;
+    }
+
+    .professor-main {
+        width: 100%;
+        margin-left: 0;
+        padding: 18px;
+    }
+
+    /* Cabeçalho */
+
+    .professor-header-v2 {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .refresh-dashboard {
+        width: 100%;
+    }
+
+    /* Cards de estatísticas */
+
+    .professor-top-cards {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    /* Filtros */
+
+    .professor-filter {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        margin: 0 0 20px;
+    }
+
+    .professor-filter select {
+        width: 100%;
+    }
+
+    /* Painéis */
+
+    .professor-panels {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .professor-panel {
+        width: 100%;
+        padding: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    /* Últimas verificações */
+
+    .verification-item {
+        padding: 15px;
+    }
+
+    .verification-details-button {
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    /* Modal */
+
+    .verification-modal {
+        padding: 12px;
+    }
+
+    .verification-modal-content {
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .detail-info {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+@media (max-width: 700px) {
+
+    .professor-body {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: stretch;
+        overflow-x: hidden;
+}    
+    
+    .professor-sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        min-height: auto;
+        padding: 12px;
+    }
+
+    .sidebar-menu {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+   .sidebar-item {
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
+}
+
+}
+
+
+/* ========================================
+   TELAS INDEPENDENTES DO PROFESSOR
+======================================== */
+
+.professor-view {
+    display: none;
+    animation: aparecerTela 0.25s ease;
+}
+
+.professor-view.active {
+    display: block;
+}
+
+@keyframes aparecerTela {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.view-heading {
+    margin: 15px 0 25px;
+}
+
+.view-heading h2 {
+    color: #ffffff;
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.view-heading p {
+    color: #9da5b5;
+    font-size: 14px;
+}
+
+.professor-dashboard-intro {
+    margin-top: 30px;
+    padding: 25px;
+    background: #121620;
+    border: 1px solid #242b3a;
+    border-radius: 15px;
+}
+
+.professor-dashboard-intro h2 {
+    color: #ffffff;
+    margin-bottom: 10px;
+}
+
+.professor-dashboard-intro p {
+    color: #9da5b5;
+    line-height: 1.6;
+}
+
+/* EQUIPAMENTOS */
+
+.equipment-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.equipment-summary-card {
+    padding: 20px;
+    background: #121620;
+    border: 1px solid #242b3a;
+    border-radius: 14px;
+}
+
+.equipment-summary-card span {
+    display: block;
+    color: #9da5b5;
+    font-size: 13px;
+}
+
+.equipment-summary-card strong {
+    display: block;
+    margin-top: 10px;
+    color: #ffffff;
+    font-size: 27px;
+}
+
+.equipment-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.equipment-card {
+    min-width: 0;
+    padding: 18px;
+    background: #121620;
+    border: 1px solid #242b3a;
+    border-radius: 14px;
+}
+
+.equipment-card.normal {
+    border-left: 4px solid #22c55e;
+}
+
+.equipment-card.problema {
+    border-left: 4px solid #ef4444;
+}
+
+.equipment-card.sem_verificacao {
+    border-left: 4px solid #64748b;
+}
+
+.equipment-card-top {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.equipment-card-top strong {
+    color: #ffffff;
+    font-size: 19px;
+}
+
+.equipment-status-label {
+    color: #aab2c0;
+    font-size: 12px;
+}
+
+.equipment-card p {
+    margin: 15px 0;
+    color: #9da5b5;
+    font-size: 12px;
+}
+
+.equipment-card .verification-details-button {
+    width: 100%;
+}
+
+/* RESPONSIVIDADE DAS NOVAS TELAS */
+
+@media (max-width: 1024px) {
+
+    .equipment-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .equipment-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .equipment-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .view-heading h2 {
+        font-size: 21px;
+    }
+
+}
+
+/* CARD INTERATIVO DO PROFESSOR */
+
+.teacher-card {
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    color: inherit;
+    position: relative;
+    transition: 0.25s ease;
+}
+
+.teacher-card:hover {
+    transform: translateY(-3px);
+    border-color: #5865f2;
+}
+
+.teacher-card-icon {
+    margin-left: auto;
+    font-size: 22px;
+    transition: 0.25s ease;
+}
+
+.teacher-card.active .teacher-card-icon {
+    transform: rotate(180deg);
+}
+
+/* PAINEL DO PERFIL */
+
+.teacher-profile-panel {
+    display: none;
+    position: fixed;
+    top: 120px;
+    left: 95px;
+    width: 300px;
+    padding: 22px;
+    background: #171a27;
+    border: 1px solid #30364b;
+    border-radius: 16px;
+    z-index: 1000;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+    animation: profileAppear 0.2s ease;
+}
+
+.teacher-profile-panel.active {
+    display: block;
+}
+
+.teacher-profile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.teacher-profile-header h3 {
+    font-size: 16px;
+}
+
+.teacher-profile-header button {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.teacher-profile-content {
+    text-align: center;
+    padding: 25px 0;
+}
+
+.teacher-profile-content h2 {
+    font-size: 18px;
+    margin-top: 12px;
+}
+
+.teacher-profile-content p {
+    color: #a5abc0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.teacher-role {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: rgba(88, 101, 242, 0.15);
+    color: #8994ff;
+    font-size: 12px;
+}
+
+.teacher-logout-button {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #a94444;
+    border-radius: 9px;
+    background: rgba(169, 68, 68, 0.12);
+    color: #ff7777;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.teacher-logout-button:hover {
+    background: rgba(169, 68, 68, 0.25);
+}
+
+@keyframes profileAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+    .teacher-profile-panel {
+        position: fixed;
+        top: auto;
+        left: 50%;
+        bottom: 20px;
+        transform: translateX(-50%);
+        width: calc(100% - 40px);
+        max-width: 340px;
+    }
+}
+
+/* Campo de senha com botão de visualização */
+.password-wrapper {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.password-wrapper input {
+    width: 100%;
+    padding-right: 45px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    border: none;
+    background: transparent;
+    cursor: pointer;
+
+    font-size: 18px;
+    padding: 5px;
+
+    color: #666;
+    z-index: 2;
+}
+
+.toggle-password:hover {
+    color: #222;
+}
+
+.mensagem-sistema {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+
+    max-width: 350px;
+    padding: 14px 20px;
+    border-radius: 10px;
+
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+
+    display: none;
+}
+
+.mensagem-sistema.erro {
+    background-color: #dc3545;
+}
+
+.mensagem-sistema.sucesso {
+    background-color: #198754;
+}
+
+.mensagem-sistema.aviso {
+    background-color: #d99a16;
+}
+
+@media (max-width: 600px) {
+    .mensagem-sistema {
+        top: 12px;
+        right: 12px;
+        left: 12px;
+        max-width: none;
+        text-align: center;
+    }
+}
+
+/* =========================
+   ETAPAS - RESPONSIVIDADE
+========================= */
+
+@media (max-width: 500px) {
+
+    .steps {
+        width: 100%;
+        gap: 0;
+        margin: 10px 0 28px;
+    }
+
+    .step {
+        min-width: 0;
+        flex: 1;
+        gap: 6px;
+    }
+
+    .step-number {
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
+    }
+
+    .step span {
+        font-size: 10px;
+        text-align: center;
+    }
+
+    .step-line {
+        flex: 1;
+        width: auto;
+        min-width: 12px;
+        margin: 0 4px 23px;
+    }
+
+}
+

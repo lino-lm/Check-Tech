@@ -1,3 +1,31 @@
+function mostrarMensagem(mensagem, tipo = "erro") {
+
+    let container = document.getElementById("mensagemSistema");
+
+    if (!container) {
+
+        container = document.createElement("div");
+        container.id = "mensagemSistema";
+
+        document.body.appendChild(container);
+
+    }
+
+    container.textContent = mensagem;
+    container.className = `mensagem-sistema ${tipo}`;
+
+    container.style.display = "block";
+
+    clearTimeout(container.timeout);
+
+    container.timeout = setTimeout(() => {
+
+        container.style.display = "none";
+
+    }, 4000);
+
+}
+
 // ========================================
 // LOGIN DO ALUNO
 // ========================================
@@ -38,17 +66,23 @@ if (loginForm) {
             const dados = await resposta.json();
 
             if (dados.sucesso) {
-
-                alert("Login realizado com sucesso!");
+                    
+                sessionStorage.setItem(
+                        "mensagemCheckTech",
+                        JSON.stringify({
+                            texto: "Login realizado com sucesso!",
+                            tipo: "sucesso"
+                        })
+                    );
 
                 window.location.href = "/computador";
 
             } else {
 
-                alert(
-                    dados.mensagem ||
-                    "E-mail, senha ou série incorretos."
-                );
+            mostrarMensagem(
+                dados.mensagem || "E-mail, senha ou série incorretos.",
+                "erro"
+            );
 
             }
 
@@ -56,8 +90,9 @@ if (loginForm) {
 
             console.error("Erro no login:", erro);
 
-            alert(
-                "Não foi possível conectar ao servidor."
+            mostrarMensagem(
+                "Não foi possível conectar ao servidor.",
+                "erro"
             );
 
         }
@@ -117,26 +152,33 @@ if (cadastroForm) {
 
             if (dados.sucesso) {
 
-                alert("Conta criada com sucesso!");
-
+            sessionStorage.setItem(
+                "mensagemCheckTech",
+                JSON.stringify({
+                    texto: "Conta criada com sucesso!",
+                    tipo: "sucesso"
+                })
+            );
                 window.location.href = "/";
 
             } else {
 
-                alert(
-                    dados.mensagem ||
-                    "Não foi possível criar a conta."
+                mostrarMensagem(
+                    dados.mensagem || "Não foi possível criar a conta.",
+                    "erro"
                 );
 
             }
 
         } catch (erro) {
 
+            mostrarMensagem(
+                "Não foi possível conectar ao servidor.",
+                "erro"
+            );
+
             console.error("Erro no cadastro:", erro);
 
-            alert(
-                "Não foi possível conectar ao servidor."
-            );
 
         }
 
@@ -234,8 +276,12 @@ if (professorCadastroForm) {
 
                 if (dados.sucesso) {
 
-                    alert(
-                        "Conta de professor criada com sucesso!"
+                                        sessionStorage.setItem(
+                        "mensagemCheckTech",
+                        JSON.stringify({
+                            texto: "Conta de professor criada com sucesso!",
+                            tipo: "sucesso"
+                        })
                     );
 
                     window.location.href =
@@ -243,28 +289,27 @@ if (professorCadastroForm) {
 
                 } else {
 
-                    alert(
-                        dados.mensagem ||
-                        "Não foi possível criar a conta."
+                    mostrarMensagem(
+                        dados.mensagem || "Não foi possível criar a conta.",
+                        "erro"
                     );
-
                 }
 
             } catch (erro) {
+
+                mostrarMensagem(
+                    "Não foi possível conectar ao servidor.",
+                    "erro"
+                );
 
                 console.error(
                     "Erro no cadastro do professor:",
                     erro
                 );
-
-                alert(
-                    "Não foi possível conectar ao servidor."
-                );
-
             }
 
-        }
-    );
+    
+    });
 
 }
 
@@ -307,10 +352,10 @@ if (selectComputador) {
 
             if (!dados.sucesso) {
 
-                alert(
-                    dados.mensagem ||
-                    "Não foi possível carregar os computadores."
-                );
+                mostrarMensagem(
+    "Não foi possível carregar os computadores.",
+    "erro"
+);
 
                 return;
 
@@ -358,10 +403,10 @@ if (selectComputador) {
                 erro
             );
 
-            alert(
-                "Não foi possível carregar os computadores."
-            );
-
+            mostrarMensagem(
+    "Não foi possível carregar os computadores.",
+    "erro"
+);
         }
 
     }
@@ -378,7 +423,10 @@ function continuarComputador() {
 
     if (!computador) {
 
-        alert("Selecione um computador.");
+       mostrarMensagem(
+    "Selecione um computador para continuar.",
+    "aviso"
+);
 
         return;
 
@@ -390,6 +438,115 @@ function continuarComputador() {
     );
 
     window.location.href = "/checklist";
+
+}
+
+
+// ========================================
+// RENDERIZAR EQUIPAMENTOS
+// ========================================
+
+function renderizarEquipamentos(equipamentos) {
+
+    const container = document.getElementById("equipamentosContainer");
+
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    const lista = Array.from({ length: 30 }, function(_, indice) {
+
+        const numero = String(indice + 1).padStart(2, "0");
+        const nome = "PC-" + numero;
+
+        return equipamentos.find(function(item) {
+            return item.computador === nome;
+        }) || {
+            computador: nome,
+            status: "sem_verificacao",
+            ultima_verificacao: null
+        };
+
+    });
+
+    let totalProblemas = 0;
+    let totalPendentes = 0;
+
+    lista.forEach(function(equipamento) {
+
+        const status = equipamento.status;
+
+        if (status === "problema") totalProblemas++;
+        if (status === "sem_verificacao") totalPendentes++;
+
+        const card = document.createElement("div");
+
+        card.className = "equipment-card " + status;
+
+        let textoStatus = "Funcionando normalmente";
+
+        if (status === "problema") {
+            textoStatus = "Problema identificado";
+        }
+
+        if (status === "sem_verificacao") {
+            textoStatus = "Sem verificação";
+        }
+
+        card.innerHTML = `
+            <div class="equipment-card-top">
+                <strong>${escapeHtml(equipamento.computador)}</strong>
+                <span class="equipment-status-label">
+                    ${textoStatus}
+                </span>
+            </div>
+        `;
+
+        const ultima = equipamento.ultima_verificacao;
+
+        if (ultima) {
+
+            const info = document.createElement("p");
+
+            info.textContent =
+                "Última verificação: " +
+                formatarDataCompleta(ultima.data);
+
+            card.appendChild(info);
+
+        } else {
+
+            const info = document.createElement("p");
+
+            info.textContent = "Nenhum registro encontrado.";
+
+            card.appendChild(info);
+
+        }
+
+        if (ultima) {
+
+            const botao = document.createElement("button");
+
+            botao.type = "button";
+            botao.className = "verification-details-button";
+            botao.textContent = "Ver última verificação";
+
+            botao.addEventListener("click", function() {
+                abrirDetalhesVerificacao(ultima);
+            });
+
+            card.appendChild(botao);
+
+        }
+
+        container.appendChild(card);
+
+    });
+
+    document.getElementById("equipmentTotal").textContent = lista.length;
+    document.getElementById("equipmentProblems").textContent = totalProblemas;
+    document.getElementById("equipmentPending").textContent = totalPendentes;
 
 }
 
@@ -441,9 +598,10 @@ if (checklistForm) {
 
             if (!computador) {
 
-                alert(
-                    "Nenhum computador foi selecionado."
-                );
+               mostrarMensagem(
+    "Nenhum computador foi selecionado. Escolha um antes de continuar.",
+    "aviso"
+);
 
                 window.location.href =
                     "/computador";
@@ -487,9 +645,10 @@ if (checklistForm) {
                 !mouseCarregadoSelecionado
             ) {
 
-                alert(
-                    "Responda todos os itens do checklist."
-                );
+               mostrarMensagem(
+    "Responda todos os itens do checklist.",
+    "aviso"
+);
 
                 return;
 
@@ -563,10 +722,10 @@ if (checklistForm) {
 
                 } else {
 
-                    alert(
-                        dados.mensagem ||
-                        "Erro ao enviar checklist."
-                    );
+                   mostrarMensagem(
+    dados.mensagem || "Erro ao enviar checklist.",
+    "erro"
+);
 
                 }
 
@@ -577,9 +736,10 @@ if (checklistForm) {
                     erro
                 );
 
-                alert(
-                    "Não foi possível enviar o checklist."
-                );
+               mostrarMensagem(
+    "Não foi possível enviar o checklist.",
+    "erro"
+);
 
             }
 
@@ -665,10 +825,10 @@ if (professorLoginForm) {
 
                 } else {
 
-                    alert(
-                        dados.mensagem ||
-                        "Não foi possível entrar."
-                    );
+                   mostrarMensagem(
+    dados.mensagem || "Não foi possível entrar.",
+    "erro"
+);
 
                 }
 
@@ -679,14 +839,171 @@ if (professorLoginForm) {
                     erro
                 );
 
-                alert(
-                    "Não foi possível conectar ao servidor."
-                );
+                mostrarMensagem(
+    "Não foi possível conectar ao servidor.",
+    "erro"
+);
 
             }
 
         }
     );
+
+}
+
+
+
+// ========================================
+// HUB 2.0 - NAVEGAÇÃO E FILTROS
+// ========================================
+
+let filtroTurmaAtual = "todas";
+
+let dadosHub = {
+    equipamentos: [],
+    problemas: [],
+    comentarios: [],
+    verificacoes: []
+};
+
+
+// ========================================
+// NAVEGAÇÃO ENTRE AS TELAS
+// ========================================
+
+function abrirTelaProfessor(tela) {
+
+    const telas = {
+        dashboard: "viewDashboard",
+        equipamentos: "viewEquipamentos",
+        comentarios: "viewComentarios",
+        verificacoes: "viewVerificacoes"
+    };
+
+    const idTela = telas[tela];
+
+    if (!idTela) return;
+
+    // Esconde todas as telas
+    document.querySelectorAll(".professor-view").forEach(function(secao) {
+        secao.classList.remove("active");
+    });
+
+    // Mostra a tela selecionada
+    const telaSelecionada = document.getElementById(idTela);
+
+    if (!telaSelecionada) return;
+
+    telaSelecionada.classList.add("active");
+
+    // Atualiza a seleção da sidebar
+    document.querySelectorAll(".sidebar-item[data-section]").forEach(function(botao) {
+        botao.classList.toggle(
+            "active",
+            botao.dataset.section === tela
+        );
+    });
+
+    // Volta ao topo
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+    // Atualiza o conteúdo da tela selecionada
+    if (tela === "equipamentos") {
+        renderizarEquipamentos(dadosHub.equipamentos || []);
+    }
+
+    if (tela === "comentarios") {
+        renderizarComentarios(dadosHub.comentarios || []);
+    }
+
+    if (tela === "verificacoes") {
+        renderizarVerificacoes(dadosHub.verificacoes || []);
+    }
+
+    if (tela === "dashboard") {
+    renderizarResumoDashboard();
+    }
+
+}
+
+
+// ========================================
+// EVENTOS DOS FILTROS
+// ========================================
+
+
+function filtrarPorStatus(verificacoes) {
+
+    if (!Array.isArray(verificacoes)) {
+        return [];
+    }
+
+    if (filtroStatusAtual === "problemas") {
+        return verificacoes.filter(function(verificacao) {
+            return verificacao.tem_problema === true ||
+                (Array.isArray(verificacao.problemas) &&
+                verificacao.problemas.length > 0);
+        });
+    }
+
+    if (filtroStatusAtual === "normal") {
+        return verificacoes.filter(function(verificacao) {
+            return verificacao.tem_problema === false &&
+                (!Array.isArray(verificacao.problemas) ||
+                verificacao.problemas.length === 0);
+        });
+    }
+
+    return verificacoes;
+}
+
+
+function filtrarPorTurma(registros) {
+
+    if (!Array.isArray(registros)) {
+        return [];
+    }
+
+    if (typeof filtroTurmaAtual === "undefined" ||
+        filtroTurmaAtual === "todas") {
+        return registros;
+    }
+
+    return registros.filter(function(registro) {
+        return registro.serie === filtroTurmaAtual;
+    });
+
+}
+
+const filtroTurma = document.getElementById("filtroTurma");
+
+if (filtroTurma) {
+
+    filtroTurma.addEventListener("change", function() {
+
+        filtroTurmaAtual = this.value;
+
+        renderizarVerificacoes(dadosHub.verificacoes);
+
+    });
+
+}
+
+
+const filtroStatusElement = document.getElementById("filtroStatus");
+
+if (filtroStatusElement) {
+
+    filtroStatusElement.addEventListener("change", function() {
+
+        filtroStatusAtual = this.value;
+
+        renderizarVerificacoes(dadosHub.verificacoes);
+
+    });
 
 }
 
@@ -699,11 +1016,8 @@ if (professorLoginForm) {
 const professorBody =
     document.querySelector(".professor-body");
 
-
 if (professorBody) {
-
     carregarDashboardProfessor();
-
 }
 
 
@@ -711,13 +1025,15 @@ async function carregarDashboardProfessor() {
 
     try {
 
-        const resposta =
-            await fetch(
-                "/api/professor/dashboard"
-            );
+        const resposta = await fetch(
+            "/api/professor/dashboard"
+        );
 
-
-        if (resposta.status === 403) {
+        // Verifica se a sessão do professor é válida.
+        if (
+            resposta.status === 401 ||
+            resposta.status === 403
+        ) {
 
             window.location.href =
                 "/login-professor";
@@ -726,19 +1042,14 @@ async function carregarDashboardProfessor() {
 
         }
 
+        const dados = await resposta.json();
 
-        const dados =
-            await resposta.json();
+        if (!resposta.ok || !dados.sucesso) {
 
-
-        if (!dados.sucesso) {
-
-            alert(
+            throw new Error(
                 dados.mensagem ||
                 "Não foi possível carregar o Hub."
             );
-
-            return;
 
         }
 
@@ -747,43 +1058,69 @@ async function carregarDashboardProfessor() {
         // PROFESSOR
         // ====================================
 
-        if (dados.professor) {
+        const nome =
+            dados.professor?.nome || "Professor";
 
-            const nome =
-                dados.professor.nome ||
-                "Professor";
-
-
-            document.getElementById(
-                "teacherName"
-            ).textContent = nome;
+        const email =
+            dados.professor?.email || "Área do Professor";
 
 
-           document.getElementById(
-                "teacherEmail"
-           ).textContent =
-                dados.professor.email || "Professor";
+        const teacherName =
+            document.getElementById("teacherName");
+
+        const teacherEmail =
+            document.getElementById("teacherEmail");
+
+        const teacherAvatar =
+            document.getElementById("teacherAvatar");
 
 
-            const iniciais =
-                nome
-                    .split(" ")
-                    .filter(Boolean)
-                    .slice(0, 2)
-                    .map(
-                        parte =>
-                            parte
-                                .charAt(0)
-                                .toUpperCase()
-                    )
-                    .join("");
+        if (teacherName) {
+            teacherName.textContent = nome;
+        }
 
+        if (teacherEmail) {
+            teacherEmail.textContent = email;
+        }
 
-            document.getElementById(
-                "teacherAvatar"
-            ).textContent =
+        if (teacherAvatar) {
+
+            const iniciais = nome
+                .split(" ")
+                .filter(Boolean)
+                .slice(0, 2)
+                .map(parte =>
+                    parte.charAt(0).toUpperCase()
+                )
+                .join("");
+
+            teacherAvatar.textContent =
                 iniciais || "P";
 
+                        const profileTeacherName = document.getElementById(
+            "profileTeacherName"
+        );
+
+        const profileTeacherEmail = document.getElementById(
+            "profileTeacherEmail"
+        );
+
+        const profileTeacherAvatar = document.getElementById(
+            "profileTeacherAvatar"
+        );
+
+        if (profileTeacherName) {
+            profileTeacherName.textContent = nome;
+        }
+
+        if (profileTeacherEmail) {
+            profileTeacherEmail.textContent = email;
+        }
+
+        if (profileTeacherAvatar) {
+            profileTeacherAvatar.textContent =
+                teacherAvatar?.textContent || "P";
+        }
         }
 
 
@@ -791,43 +1128,63 @@ async function carregarDashboardProfessor() {
         // ESTATÍSTICAS
         // ====================================
 
-        document.getElementById(
-            "totalPcs"
-        ).textContent =
-            dados.total_pcs ?? 0;
+        const totalPcs =
+            document.getElementById("totalPcs");
+
+        const problemasPcs =
+            document.getElementById("problemasPcs");
+
+        const ultimaChecagem =
+            document.getElementById("ultimaChecagem");
 
 
-        document.getElementById(
-            "problemasPcs"
-        ).textContent =
-            dados.problemas_pcs ?? 0;
+        if (totalPcs) {
+            totalPcs.textContent =
+                dados.total_pcs ?? 0;
+        }
+
+        if (problemasPcs) {
+            problemasPcs.textContent =
+                dados.problemas_pcs ?? 0;
+        }
+
+        if (ultimaChecagem) {
+            ultimaChecagem.textContent =
+                formatarTempo(dados.ultima_checagem);
+        }
 
 
-        document.getElementById(
-            "ultimaChecagem"
-        ).textContent =
-            formatarTempo(
-                dados.ultima_checagem
-            );
+       
+// ====================================
+// PAINÉIS - DADOS DO HUB 2.0
+// ====================================
 
 
-        // ====================================
-        // PAINÉIS
-        // ====================================
+// ====================================
+// DADOS DO HUB 2.0
+// ====================================
 
-        renderizarProblemas(
-            dados.problemas || []
-        );
+dadosHub.equipamentos = dados.equipamentos || [];
+
+dadosHub.problemas = dados.problemas || [];
+
+dadosHub.comentarios = dados.comentarios || [];
+
+dadosHub.verificacoes =
+    dados.verificacoes ||
+    dados.ultimas_verificacoes ||
+    [];
 
 
-        renderizarComentarios(
-            dados.comentarios || []
-        );
+renderizarProblemas(dadosHub.problemas);
 
+renderizarComentarios(dadosHub.comentarios);
 
-        renderizarVerificacoes(
-            dados.ultimas_verificacoes || []
-        );
+renderizarVerificacoes(dadosHub.verificacoes);
+
+renderizarEquipamentos(dadosHub.equipamentos);
+
+renderizarResumoDashboard();
 
 
     } catch (erro) {
@@ -838,8 +1195,40 @@ async function carregarDashboardProfessor() {
         );
 
         alert(
+            erro.message ||
             "Não foi possível carregar os dados do Hub."
         );
+
+    }
+
+}
+
+
+
+// ========================================
+// HUB 2.0 - ATUALIZAÇÃO MANUAL
+// ========================================
+
+async function atualizarDashboardProfessor() {
+
+    const botao =
+        document.getElementById("refreshDashboard");
+
+    if (botao) {
+        botao.disabled = true;
+        botao.textContent = "Atualizando...";
+    }
+
+    try {
+
+        await carregarDashboardProfessor();
+
+    } finally {
+
+        if (botao) {
+            botao.disabled = false;
+            botao.textContent = "↻ Atualizar dados";
+        }
 
     }
 
@@ -865,7 +1254,7 @@ function renderizarProblemas(problemas) {
 
 
     container.innerHTML = "";
-
+    problemas = filtrarPorTurma(problemas);
 
     if (!problemas.length) {
 
@@ -959,7 +1348,7 @@ function renderizarComentarios(comentarios) {
 
 
     container.innerHTML = "";
-
+    comentarios = filtrarPorTurma(comentarios);
 
     if (!comentarios.length) {
 
@@ -1027,104 +1416,389 @@ function renderizarComentarios(comentarios) {
 
 
 
+
 // ========================================
-// ÚLTIMAS VERIFICAÇÕES
+// ÚLTIMAS VERIFICAÇÕES - HUB 2.0
 // ========================================
+// ========================================
+// FILTRO POR STATUS
+// ========================================
+
+const filtroStatus = document.getElementById("filtroStatus");
+
+let filtroStatusAtual = "todas";
 
 function renderizarVerificacoes(verificacoes) {
 
     const container =
-        document.getElementById(
-            "verificacoesContainer"
-        );
-
+        document.getElementById("verificacoesContainer");
 
     if (!container) {
         return;
     }
 
-
     container.innerHTML = "";
 
+    verificacoes = filtrarPorTurma(verificacoes);
+    verificacoes = filtrarPorStatus(verificacoes);  
+    verificacoes.sort(function(a, b) {
+
+    return new Date(b.data || 0) -
+           new Date(a.data || 0);
+
+});
 
     if (!verificacoes.length) {
 
         container.innerHTML = `
             <div class="panel-empty">
-                Nenhuma verificação registrada.
+                Nenhuma verificação encontrada.
             </div>
         `;
 
         return;
+    }
+
+    verificacoes.forEach(function(verificacao) {
+
+        const item = document.createElement("div");
+
+        const problemas =
+            Array.isArray(verificacao.problemas)
+                ? verificacao.problemas
+                : [];
+
+        const temProblema = problemas.length > 0;
+
+        item.className = temProblema
+            ? "verification-item has-problem"
+            : "verification-item";
+
+        const computador =
+            escapeHtml(verificacao.computador || "--");
+
+        const aluno =
+            escapeHtml(verificacao.aluno || "Aluno");
+
+        const serie =
+            escapeHtml(verificacao.serie || "--");
+
+        const status = temProblema
+            ? "Problema identificado"
+            : "Sem problemas registrados";
+
+        item.innerHTML = `
+
+            <div class="verification-pc">
+                ${computador}
+            </div>
+
+            <div class="verification-status">
+                ${aluno} • ${serie}
+            </div>
+
+            <div class="verification-status">
+                ${status}
+            </div>
+
+            <div class="verification-date">
+                ${escapeHtml(
+                    formatarDataCompleta(verificacao.data)
+                )}
+            </div>
+
+            <button
+                type="button"
+                class="verification-details-button"
+            >
+                Ver detalhes
+            </button>
+
+        `;
+
+        const botao =
+            item.querySelector(".verification-details-button");
+
+        botao.addEventListener("click", function(event) {
+
+            event.stopPropagation();
+
+            abrirDetalhesVerificacao(verificacao);
+
+        });
+
+        item.addEventListener("click", function() {
+
+            abrirDetalhesVerificacao(verificacao);
+
+        });
+
+        container.appendChild(item);
+
+    });
+
+}
+
+
+// ========================================
+// ABRIR DETALHES DA VERIFICAÇÃO
+// ========================================
+
+function abrirDetalhesVerificacao(verificacao) {
+
+    const modal =
+        document.getElementById("verificationModal");
+
+    const corpo =
+        document.getElementById("verificationModalBody");
+
+    if (!modal || !corpo) {
+        return;
+    }
+
+    const equipamentos = [
+        ["Notebook", verificacao.notebook],
+        ["Mouse", verificacao.mouse],
+        ["Bateria", verificacao.bateria],
+        ["Carregador", verificacao.carregador],
+        ["Mouse carregado", verificacao.mouse_carregado]
+    ];
+
+    const problemas =
+        Array.isArray(verificacao.problemas)
+            ? verificacao.problemas
+            : [];
+
+    const dataFormatada =
+        formatarDataCompleta(verificacao.data);
+
+    corpo.innerHTML = `
+
+        <section class="detail-section">
+
+            <h3>Informações gerais</h3>
+
+            <div class="detail-info">
+
+                <div class="detail-field">
+                    <span>Computador</span>
+                    <strong id="detailComputador"></strong>
+                </div>
+
+                <div class="detail-field">
+                    <span>Aluno</span>
+                    <strong id="detailAluno"></strong>
+                </div>
+
+                <div class="detail-field">
+                    <span>Turma</span>
+                    <strong id="detailSerie"></strong>
+                </div>
+
+                <div class="detail-field">
+                    <span>Data e horário</span>
+                    <strong id="detailData"></strong>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="detail-section">
+
+            <h3>Equipamentos</h3>
+
+            <div id="detailEquipamentos"></div>
+
+        </section>
+
+
+        <section class="detail-section">
+
+            <h3>Problemas identificados</h3>
+
+            <div id="detailProblemas"></div>
+
+        </section>
+
+
+        <section class="detail-section">
+
+            <h3>Observações do aluno</h3>
+
+            <div class="detail-observation" id="detailObservacoes"></div>
+
+        </section>
+
+    `;
+
+
+    document.getElementById("detailComputador").textContent =
+        verificacao.computador || "--";
+
+    document.getElementById("detailAluno").textContent =
+        verificacao.aluno || "Não informado";
+
+    document.getElementById("detailSerie").textContent =
+        verificacao.serie || "--";
+
+    document.getElementById("detailData").textContent =
+        dataFormatada;
+
+
+    const equipamentosContainer =
+        document.getElementById("detailEquipamentos");
+
+    equipamentos.forEach(function(equipamento) {
+
+        const nome = equipamento[0];
+        const valor = equipamento[1];
+
+        let texto = "Não informado";
+        let classe = "";
+
+        if (valor === true || valor === "true") {
+            texto = "OK";
+            classe = "ok";
+        }
+
+        else if (valor === false || valor === "false") {
+            texto = "Problema";
+            classe = "problem";
+        }
+
+        const linha = document.createElement("div");
+
+        linha.className = `equipment-status ${classe}`;
+
+        const nomeElemento =
+            document.createElement("span");
+
+        nomeElemento.textContent = nome;
+
+        const statusElemento =
+            document.createElement("strong");
+
+        statusElemento.textContent = texto;
+
+        linha.appendChild(nomeElemento);
+        linha.appendChild(statusElemento);
+
+        equipamentosContainer.appendChild(linha);
+
+    });
+
+
+    const problemasContainer =
+        document.getElementById("detailProblemas");
+
+    if (problemas.length) {
+
+        const lista = document.createElement("ul");
+
+        problemas.forEach(function(problema) {
+
+            const li = document.createElement("li");
+
+            li.textContent = problema;
+
+            lista.appendChild(li);
+
+        });
+
+        problemasContainer.appendChild(lista);
+
+    } else {
+
+        problemasContainer.textContent =
+            "Nenhum problema identificado.";
+
+        problemasContainer.className = "detail-empty";
 
     }
 
 
-    verificacoes.forEach(
-        function(verificacao) {
-
-            const item =
-                document.createElement(
-                    "div"
-                );
+    document.getElementById("detailObservacoes").textContent =
+        verificacao.observacoes || "Nenhuma observação registrada.";
 
 
-            const temProblema =
-                verificacao.problemas &&
-                verificacao.problemas.length > 0;
-
-
-            item.className =
-                temProblema
-                    ? "verification-item has-problem"
-                    : "verification-item";
-
-
-            let textoStatus = "OK";
-
-
-            if (temProblema) {
-
-                textoStatus =
-                    "Problema: " +
-                    verificacao.problemas.join(
-                        ", "
-                    );
-
-            }
-
-
-            item.innerHTML = `
-
-                <div class="verification-pc">
-
-                    ${escapeHtml(
-                        verificacao.computador ||
-                        "--"
-                    )}
-
-                    /
-
-                </div>
-
-
-                <div class="verification-status">
-
-                    ${escapeHtml(
-                        textoStatus
-                    )}
-
-                </div>
-
-            `;
-
-
-            container.appendChild(item);
-
-        }
-    );
+    modal.classList.add("open");
 
 }
+
+
+// ========================================
+// FECHAR DETALHES
+// ========================================
+
+function fecharDetalhesVerificacao() {
+
+    const modal =
+        document.getElementById("verificationModal");
+
+    if (modal) {
+        modal.classList.remove("open");
+    }
+
+}
+
+
+// ========================================
+// FORMATAR DATA COMPLETA
+// ========================================
+
+function formatarDataCompleta(dataString) {
+
+    if (!dataString) {
+        return "Não informada";
+    }
+
+    const data = new Date(dataString);
+
+    if (Number.isNaN(data.getTime())) {
+        return "Data inválida";
+    }
+
+    return data.toLocaleString("pt-BR", {
+        dateStyle: "short",
+        timeStyle: "short"
+    });
+
+}
+
+
+// ========================================
+// FECHAR MODAL AO CLICAR FORA
+// ========================================
+
+const verificationModal =
+    document.getElementById("verificationModal");
+
+if (verificationModal) {
+
+    verificationModal.addEventListener("click", function(event) {
+
+        if (event.target === verificationModal) {
+            fecharDetalhesVerificacao();
+        }
+
+    });
+
+}
+
+
+// ========================================
+// FECHAR MODAL COM ESC
+// ========================================
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape") {
+        fecharDetalhesVerificacao();
+    }
+
+});
 
 
 
@@ -1259,5 +1933,280 @@ async function logoutProfessor() {
 
 
     window.location.href = "/";
+
+}
+
+
+// ========================================
+// RESUMO DO DASHBOARD INICIAL
+// ========================================
+
+
+function renderizarResumoDashboard() {
+
+    const problemasContainer =
+        document.getElementById("dashboardProblemasContainer");
+
+    const comentariosContainer =
+        document.getElementById("dashboardComentariosContainer");
+
+    const verificacoesContainer =
+        document.getElementById("dashboardVerificacoesContainer");
+
+    const problemas = Array.isArray(dadosHub.problemas)
+        ? dadosHub.problemas : [];
+
+    const comentarios = Array.isArray(dadosHub.comentarios)
+        ? dadosHub.comentarios : [];
+
+    const verificacoes = Array.isArray(dadosHub.verificacoes)
+        ? dadosHub.verificacoes : [];
+
+
+    // PROBLEMAS RECENTES
+
+    if (problemasContainer) {
+
+        problemasContainer.innerHTML = "";
+
+        const recentes = problemas.slice(0, 4);
+
+        if (!recentes.length) {
+            problemasContainer.innerHTML =
+                '<div class="panel-empty">Nenhum problema encontrado.</div>';
+        }
+
+        recentes.forEach(function(registro) {
+
+            (registro.problemas || []).forEach(function(problema) {
+
+                const item = document.createElement("div");
+
+                item.className = "problem-item";
+
+                item.innerHTML = `
+                    <span class="problem-pc">
+                        ${escapeHtml(registro.computador || "--")}
+                    </span>
+                    <span class="problem-description">
+                        ${escapeHtml(problema)}
+                    </span>
+                `;
+
+                problemasContainer.appendChild(item);
+
+            });
+
+        });
+
+    }
+
+
+    // COMENTÁRIOS RECENTES
+
+    if (comentariosContainer) {
+
+        comentariosContainer.innerHTML = "";
+
+        const recentes = comentarios.slice(0, 3);
+
+        if (!recentes.length) {
+            comentariosContainer.innerHTML =
+                '<div class="panel-empty">Nenhum comentário registrado.</div>';
+        }
+
+        recentes.forEach(function(comentario) {
+
+            const item = document.createElement("div");
+
+            item.className = "comment-item";
+
+            item.innerHTML = `
+                <div class="comment-header">
+                    ${escapeHtml(comentario.computador || "--")}
+                    / ${escapeHtml(comentario.aluno || "Aluno")}
+                </div>
+                <div class="comment-text">
+                    ${escapeHtml(comentario.observacoes || "")}
+                </div>
+            `;
+
+            comentariosContainer.appendChild(item);
+
+        });
+
+    }
+
+
+    // ÚLTIMAS VERIFICAÇÕES
+
+    if (verificacoesContainer) {
+
+        verificacoesContainer.innerHTML = "";
+
+        const recentes = [...verificacoes]
+            .sort(function(a, b) {
+                return new Date(b.data || 0) - new Date(a.data || 0);
+            })
+            .slice(0, 3);
+
+        if (!recentes.length) {
+            verificacoesContainer.innerHTML =
+                '<div class="panel-empty">Nenhuma verificação registrada.</div>';
+        }
+
+        recentes.forEach(function(verificacao) {
+
+            const item = document.createElement("div");
+
+            item.className = "verification-item";
+
+            const status = verificacao.tem_problema
+                ? "Problema identificado"
+                : "Sem problemas registrados";
+
+            item.innerHTML = `
+                <div class="verification-pc">
+                    ${escapeHtml(verificacao.computador || "--")}
+                </div>
+                <div class="verification-status">
+                    ${escapeHtml(verificacao.aluno || "Aluno")}
+                    • ${escapeHtml(verificacao.serie || "--")}
+                </div>
+                <div class="verification-status">
+                    ${status}
+                </div>
+                <div class="verification-date">
+                    ${escapeHtml(formatarDataCompleta(verificacao.data))}
+                </div>
+            `;
+
+            item.addEventListener("click", function() {
+                abrirDetalhesVerificacao(verificacao);
+            });
+
+            verificacoesContainer.appendChild(item);
+
+        });
+
+    }
+
+}
+
+
+// ========================================
+// PERFIL DO PROFESSOR
+// ========================================
+
+const teacherCard = document.getElementById("teacherCard");
+
+const teacherProfilePanel = document.getElementById(
+    "teacherProfilePanel"
+);
+
+const closeTeacherProfile = document.getElementById(
+    "closeTeacherProfile"
+);
+
+if (teacherCard && teacherProfilePanel) {
+
+    teacherCard.addEventListener("click", function() {
+
+        const aberto = teacherProfilePanel.classList.toggle("active");
+
+        teacherCard.classList.toggle("active", aberto);
+
+    });
+
+}
+
+if (closeTeacherProfile && teacherProfilePanel) {
+
+    closeTeacherProfile.addEventListener("click", function() {
+
+        teacherProfilePanel.classList.remove("active");
+
+        teacherCard?.classList.remove("active");
+
+    });
+
+}
+
+// Fechar o perfil ao clicar fora dele.
+
+document.addEventListener("click", function(event) {
+
+    if (
+        teacherProfilePanel &&
+        teacherCard &&
+        !teacherProfilePanel.contains(event.target) &&
+        !teacherCard.contains(event.target)
+    ) {
+
+        teacherProfilePanel.classList.remove("active");
+
+        teacherCard.classList.remove("active");
+
+    }
+
+});
+
+// Mostrar e ocultar senhas
+document.querySelectorAll("[data-toggle-password]").forEach(botao => {
+
+    botao.addEventListener("click", () => {
+
+        const inputId = botao.dataset.togglePassword;
+        const campo = document.getElementById(inputId);
+
+        if (!campo) return;
+
+        if (campo.type === "password") {
+            campo.type = "text";
+            botao.textContent = "◎";
+            botao.setAttribute("aria-label", "Ocultar senha");
+        } else {
+            campo.type = "password";
+            botao.textContent = "👁";
+            botao.setAttribute("aria-label", "Mostrar senha");
+        }
+
+    });
+
+});
+
+// Exibir mensagem salva após um redirecionamento
+function verificarMensagemPendente() {
+
+    const mensagemSalva = sessionStorage.getItem("mensagemCheckTech");
+
+    if (!mensagemSalva) return;
+
+    sessionStorage.removeItem("mensagemCheckTech");
+
+    try {
+
+        const mensagem = JSON.parse(mensagemSalva);
+
+        mostrarMensagem(mensagem.texto, mensagem.tipo);
+
+    } catch (erro) {
+
+        console.error("Erro ao exibir mensagem:", erro);
+
+    }
+
+}
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        verificarMensagemPendente
+    );
+
+} else {
+
+    verificarMensagemPendente();
 
 }

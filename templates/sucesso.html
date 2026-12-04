@@ -12,6 +12,12 @@
 
     <title>CheckTech - Concluído</title>
 
+        <link
+    rel="icon"
+    type="image/png"
+    href="{{ url_for('static', filename='img/favicon.png') }}"
+>
+
     <link
         rel="stylesheet"
         href="{{ url_for('static', filename='css/style.css') }}"
@@ -21,9 +27,39 @@
 
 <body>
 
+    <audio id="somVerificacao">
+    <source
+        src="{{ url_for('static', filename='sounds/verificacao.mp3') }}"
+        type="audio/mpeg"
+    >
+</audio>
+
     <main class="auth-container">
 
         <section class="auth-card success-card">
+
+                <div class="steps">
+
+    <div class="step completed">
+        <div class="step-number">✓</div>
+        <span>Computador</span>
+    </div>
+
+    <div class="step-line active"></div>
+
+    <div class="step completed">
+        <div class="step-number">✓</div>
+        <span>Checklist</span>
+    </div>
+
+    <div class="step-line active"></div>
+
+    <div class="step current">
+        <div class="step-number">3</div>
+        <span>Concluído</span>
+    </div>
+
+</div>
 
             <div class="success-icon">
                 ✓

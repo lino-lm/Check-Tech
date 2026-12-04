@@ -8,6 +8,12 @@
 
     <title>CheckTech - Computador</title>
 
+        <link
+    rel="icon"
+    type="image/png"
+    href="{{ url_for('static', filename='img/favicon.png') }}"
+>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
 </head>
@@ -18,8 +24,31 @@
 
         <section class="content-card">
 
+            <div class="steps">
+
+    <div class="step current">
+        <div class="step-number">1</div>
+        <span>Computador</span>
+    </div>
+
+    <div class="step-line"></div>
+
+    <div class="step">
+        <div class="step-number">2</div>
+        <span>Checklist</span>
+    </div>
+
+    <div class="step-line"></div>
+
+    <div class="step">
+        <div class="step-number">3</div>
+        <span>Concluído</span>
+    </div>
+
+</div>
+
             <img
-                src="{{ url_for('static', filename='img/logo.jpeg') }}"
+                src="{{ url_for('static', filename='Check tech logo (2) (1).png') }}"
                 alt="CheckTech"
                 class="logo"
             >

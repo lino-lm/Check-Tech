@@ -1,6 +1,7 @@
 from flask import Flask, request, jsonify, render_template, session, redirect
 import requests
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from werkzeug.security import generate_password_hash, check_password_hash
 import os
 
@@ -126,7 +127,37 @@ def descobrir_problemas(dados):
         problemas.append("Mouse descarregado")
 
     return problemas
+def interpretar_data(data):
+    """
+    Converte a data armazenada no Firebase para o
+    horário de São Paulo.
 
+    Datas antigas sem fuso são consideradas como
+    horário local de São Paulo.
+    """
+
+    if not data:
+        return None
+
+    try:
+        data = str(data).replace("Z", "+00:00")
+        data_convertida = datetime.fromisoformat(data)
+
+        fuso_sp = ZoneInfo("America/Sao_Paulo")
+
+        if data_convertida.tzinfo is None:
+            data_convertida = data_convertida.replace(
+                tzinfo=fuso_sp
+            )
+        else:
+            data_convertida = data_convertida.astimezone(
+                fuso_sp
+            )
+
+        return data_convertida
+
+    except (ValueError, TypeError):
+        return None
 
 # ==========================================
 # PÁGINAS
@@ -251,19 +282,18 @@ def cadastro():
         for usuario in usuarios.values():
 
             if usuario.get("email") == email:
-
                 return resposta_erro(
                     "Este email já está cadastrado.",
                     409
                 )
 
-            dados_usuario = {
-        "nome": nome,
-        "email": email,
-        "senha_hash": generate_password_hash(senha),
-        "serie": serie,
-        "tipo": "aluno"
-}
+        dados_usuario = {
+            "nome": nome,
+            "email": email,
+            "senha_hash": generate_password_hash(senha),
+            "serie": serie,
+            "tipo": "aluno"
+        }
 
         resposta = firebase_post(
             "/usuarios.json",
@@ -701,10 +731,10 @@ def checklist():
 
         "problemas": problemas,
 
-        "data":
-            datetime.now().isoformat(
-                timespec="seconds"
-            )
+        "data": datetime.now(
+            ZoneInfo("America/Sao_Paulo")
+        
+        ).isoformat(timespec="seconds")
     }
 
     try:
@@ -740,8 +770,8 @@ def checklist():
         )
 
 
-# ==========================================
-# PAINEL DO PROFESSOR
+# ==========================================1
+# PAINEL DO PROFESSOR - V2
 # ==========================================
 
 @app.route(
@@ -759,13 +789,9 @@ def professor_dashboard():
         )
 
     try:
-
-        resposta = firebase_get(
-            "/checklists.json"
-        )
+        resposta = firebase_get("/checklists.json")
 
         if resposta.status_code != 200:
-
             return resposta_erro(
                 "Erro ao acessar os checklists.",
                 500
@@ -774,15 +800,166 @@ def professor_dashboard():
         checklists = resposta.json() or {}
 
     except requests.RequestException:
-
         return resposta_erro(
             "Não foi possível conectar ao Firebase.",
             503
         )
 
-    # Nenhum checklist ainda
-    if not checklists:
-        return jsonify({
+    fuso_sp = ZoneInfo("America/Sao_Paulo")
+    agora = datetime.now(fuso_sp)
+    hoje = agora.date()
+
+    relatorios = []
+
+    # ======================================
+    # ORGANIZAR TODOS OS RELATÓRIOS
+    # ======================================
+
+    for id_checklist, dados in checklists.items():
+
+        if not isinstance(dados, dict):
+            continue
+
+        computador = dados.get("computador")
+
+        if computador not in COMPUTADORES:
+            continue
+
+        data_original = dados.get("data")
+        data_convertida = interpretar_data(data_original)
+
+        if not data_convertida:
+            continue
+
+        problemas = dados.get("problemas")
+
+        if not isinstance(problemas, list) or not problemas:
+            problemas = descobrir_problemas(dados)
+
+        registro = {
+            "id": id_checklist,
+            "computador": computador,
+            "aluno": dados.get("aluno", "Aluno"),
+            "serie": dados.get("serie", ""),
+            "data": data_convertida.isoformat(),
+
+            # Status dos equipamentos
+            "notebook": dados.get("notebook"),
+            "mouse": dados.get("mouse"),
+            "bateria": dados.get("bateria"),
+            "carregador": dados.get("carregador"),
+            "mouse_carregado": dados.get("mouse_carregado"),
+
+            # Problemas e observações
+            "problemas": problemas,
+            "observacoes": dados.get("observacoes", ""),
+            "tem_problema": len(problemas) > 0
+        }
+
+        relatorios.append(registro)
+
+    # ======================================
+    # ORDENAR DO MAIS RECENTE AO MAIS ANTIGO
+    # ======================================
+
+    relatorios.sort(
+        key=lambda item: interpretar_data(item["data"]),
+        reverse=True
+    )
+
+    # ======================================
+    # RELATÓRIOS DE HOJE
+    # ======================================
+
+    relatorios_hoje = [
+        registro
+        for registro in relatorios
+        if interpretar_data(registro["data"]).date() == hoje
+    ]
+
+    # PCs distintos que receberam checklist hoje
+    pcs_chegados_hoje = {
+        registro["computador"]
+        for registro in relatorios_hoje
+    }
+
+    # ======================================
+    # RELATÓRIOS COM PROBLEMAS
+    # ======================================
+
+    problemas = [
+        registro
+        for registro in relatorios
+        if registro["tem_problema"]
+    ]
+
+    problemas_hoje = [
+        registro
+        for registro in relatorios_hoje
+        if registro["tem_problema"]
+    ]
+
+    pcs_com_problema_hoje = {
+        registro["computador"]
+        for registro in problemas_hoje
+    }
+
+
+    # ======================================
+    # SITUAÇÃO DOS 30 EQUIPAMENTOS
+    # ======================================
+
+    equipamentos = []
+
+    for computador in COMPUTADORES:
+
+        ultima_verificacao = next(
+            (
+                registro
+                for registro in relatorios
+                if registro["computador"] == computador
+            ),
+            None
+        )
+
+        if ultima_verificacao is None:
+            status = "sem_verificacao"
+        elif ultima_verificacao["tem_problema"]:
+            status = "problema"
+        else:
+            status = "normal"
+
+        equipamentos.append({
+            "computador": computador,
+            "status": status,
+            "ultima_verificacao": ultima_verificacao
+        })
+
+
+    # ======================================
+    # COMENTÁRIOS
+    # ======================================
+
+    comentarios = [
+        registro
+        for registro in relatorios
+        if registro["observacoes"].strip()
+    ]
+
+    # ======================================
+    # ÚLTIMA CHECAGEM
+    # ======================================
+
+    ultima_checagem = None
+
+    if relatorios:
+        ultima_checagem = relatorios[0]["data"]
+
+    # ======================================
+    # RESPOSTA DO DASHBOARD
+    # ======================================
+
+    return jsonify({
 
         "sucesso": True,
 
@@ -791,211 +968,30 @@ def professor_dashboard():
             "email": usuario.get("email", "")
         },
 
-        "total_pcs":
-            len(COMPUTADORES),
+        # Estatísticas
+        "total_pcs": len(COMPUTADORES),
+        
+        "problemas_pcs": len(pcs_com_problema_hoje),
 
-            "problemas_pcs": 0,
+        "ultima_checagem": ultima_checagem,
 
-            "ultima_checagem": None,
+        # Relatórios
+        "relatorios_hoje": relatorios_hoje,
 
-            "problemas": [],
+        "relatorios_com_problema_hoje": problemas_hoje,
 
-            "comentarios": [],
+        "problemas": problemas,
 
-            "ultimas_verificacoes": []
-        })
+        "comentarios": comentarios,
 
-    # ==========================================
-    # ÚLTIMO CHECKLIST DE CADA PC
-    # ==========================================
+        "ultimas_verificacoes": relatorios[:10],
 
-    ultimo_por_pc = {}
+        "equipamentos": equipamentos,
 
-    for id_checklist, dados in checklists.items():
+        "verificacoes": relatorios,
 
-        computador = dados.get(
-            "computador"
-        )
 
-        data = dados.get(
-            "data"
-        ) or ""
-
-        if computador not in COMPUTADORES:
-            continue
-
-        anterior = ultimo_por_pc.get(
-            computador
-        )
-
-        if (
-            anterior is None
-            or data > anterior.get(
-                "data",
-                ""
-            )
-        ):
-
-            ultimo_por_pc[computador] = {
-                **dados,
-                "id": id_checklist
-            }
-
-    problemas = []
-
-    comentarios = []
-
-    ultimas_verificacoes = []
-
-    # ==========================================
-    # PROCESSAR DADOS
-    # ==========================================
-
-    for computador, dados in ultimo_por_pc.items():
-
-        itens_problema = dados.get(
-            "problemas"
-        )
-
-        if not isinstance(
-            itens_problema,
-            list
-        ):
-
-            itens_problema = descobrir_problemas(
-                dados
-            )
-
-        tem_problema = (
-            len(itens_problema) > 0
-        )
-
-        registro = {
-
-            "computador":
-                computador,
-
-            "aluno":
-                dados.get(
-                    "aluno",
-                    ""
-                ),
-
-            "serie":
-                dados.get(
-                    "serie",
-                    ""
-                ),
-
-            "problemas":
-                itens_problema,
-
-            "observacoes":
-                dados.get(
-                    "observacoes",
-                    ""
-                ),
-
-            "data":
-                dados.get(
-                    "data"
-                )
-        }
-
-        ultimas_verificacoes.append(
-            registro
-        )
-
-        if tem_problema:
-
-            problemas.append(
-                registro
-            )
-
-        # "Comentários dos alunos"
-        # = campo "observacoes"
-        if dados.get("observacoes"):
-
-            comentarios.append({
-
-                "computador":
-                    computador,
-
-                "aluno":
-                    dados.get(
-                        "aluno",
-                        ""
-                    ),
-
-                "observacoes":
-                    dados.get(
-                        "observacoes"
-                    ),
-
-                "data":
-                    dados.get(
-                        "data"
-                    )
-            })
-
-    # Mais recentes primeiro
-    ultimas_verificacoes.sort(
-        key=lambda x:
-            x.get("data") or "",
-        reverse=True
-    )
-
-    problemas.sort(
-        key=lambda x:
-            x.get("data") or "",
-        reverse=True
-    )
-
-    comentarios.sort(
-        key=lambda x:
-            x.get("data") or "",
-        reverse=True
-    )
-
-    ultima_checagem = None
-
-    if ultimas_verificacoes:
-
-        ultima_checagem = (
-            ultimas_verificacoes[0]
-            .get("data")
-        )
-
-    return jsonify({
-
-    "sucesso": True,
-
-    "professor": {
-        "nome": usuario.get("nome", "Professor"),
-        "email": usuario.get("email", "")
-    },
-
-    "total_pcs":
-        len(COMPUTADORES),
-
-        # PCs cujo ÚLTIMO checklist
-        # apresenta problema
-        "problemas_pcs":
-            len(problemas),
-
-        "ultima_checagem":
-            ultima_checagem,
-
-        "problemas":
-            problemas,
-
-        "comentarios":
-            comentarios[:10],
-
-        "ultimas_verificacoes":
-            ultimas_verificacoes[:10]
     })
-
 
 # ==========================================
 # COMPATIBILIDADE COM ROTA ANTIGA
